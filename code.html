@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>🎵 Mega Quiz Musical — El Sonido y sus Cualidades</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020617;--bg2:#0f172a;--bg3:#1e293b;
+  --cyan:#22d3ee;--purple:#a855f7;--pink:#f472b6;--green:#4ade80;--red:#f87171;--amber:#fbbf24;
+  --text:#f1f5f9;--muted:#94a3b8;--border:rgba(255,255,255,0.08);
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.07);
+  --glow-c:rgba(34,211,238,0.25);--glow-p:rgba(168,85,247,0.25);
+}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body{min-height:100vh;position:relative}
+
+/* ── BG CANVAS ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;opacity:0.55}
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.35;
+}
+
+#app{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+
+/* ── TOP BAR ── */
+.topbar{
+  width:100%;max-width:780px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;gap:12px;flex-wrap:wrap;
+}
+.progress-section{flex:1;min-width:200px}
+.progress-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.progress-label span{font-family:'Syne',sans-serif;color:var(--cyan)}
+.progress-track{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:99px;transition:width 0.6s cubic-bezier(.4,0,.2,1)}
+
+.score-pills{display:flex;gap:8px}
+.pill{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:99px;
+  font-size:0.78rem;font-weight:700;
+  border:1px solid var(--border);background:var(--glass);
+}
+.pill.points{border-color:rgba(34,211,238,0.3);color:var(--cyan)}
+
+/* ── CARD ── */
+.card{
+  width:100%;max-width:780px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:24px;padding:36px 40px 32px;
+  backdrop-filter:blur(24px);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset,
+             0 20px 60px rgba(0,0,0,0.6),
+             0 0 80px var(--glow-p);
+  position:relative;overflow:hidden;
+  animation:cardIn 0.4s cubic-bezier(.4,0,.2,1);
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--cyan),transparent);
+  opacity:0.6;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(0.98)}to{opacity:1;transform:none}}
+
+/* ── COVER ── */
+.cover{text-align:center;padding:56px 40px 48px}
+.cover-eyebrow{
+  font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--cyan);font-weight:600;margin-bottom:16px;
+}
+.cover-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,5vw,3.8rem);
+  font-weight:800;line-height:1.05;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 45%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:14px;
+}
+.cover-sub{color:var(--muted);font-size:0.95rem;line-height:1.6;max-width:460px;margin:0 auto 36px}
+
+.btn-start, .btn-action, .btn-secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 32px;border-radius:99px;border:none;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;letter-spacing:0.04em;
+  transition:all 0.25s;
+  width:100%;
+}
+.btn-start, .btn-action{
+  background:linear-gradient(135deg,var(--purple),var(--cyan));
+  color:#fff;
+  box-shadow:0 0 40px rgba(168,85,247,0.3);
+}
+.btn-secondary{
+  background:var(--glass2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-start:hover, .btn-action:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 60px rgba(168,85,247,0.5)}
+.btn-secondary:hover{background:var(--bg3)}
+
+.btn-whatsapp{
+  background:#25D366;color:#fff;
+  padding:16px 32px;border-radius:99px;border:none;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;transition:transform 0.2s, background 0.2s;
+  width: 100%;
+}
+.btn-whatsapp:hover{transform:translateY(-3px) scale(1.03);background:#20ba5a;box-shadow:0 0 40px rgba(37, 211, 102, 0.3)}
+
+/* ── QUESTION ── */
+.q-meta{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.q-chip{
+  padding:4px 12px;border-radius:99px;font-size:0.7rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.25);color:var(--purple);
+}
+.q-text{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(1.1rem,2.2vw,1.4rem);
+  font-weight:700;line-height:1.4;
+  color:#fff;margin-bottom:24px;
+}
+
+/* options */
+.options{display:grid;grid-template-columns:1fr;gap:10px}
+.opt-btn{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 20px;border-radius:14px;
+  border:1px solid var(--border);background:var(--glass2);
+  color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:0.97rem;font-weight:600;cursor:pointer;
+  text-align:left;transition:all 0.18s;position:relative;
+}
+.opt-btn:not(:disabled):hover{border-color:rgba(34,211,238,0.45);background:rgba(34,211,238,0.1);transform:translateX(5px)}
+.opt-letter{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.07);font-size:0.82rem;font-weight:700;
+}
+.opt-btn.correct{border-color:var(--green)!important;background:rgba(74,222,128,0.1)!important}
+.opt-btn.correct .opt-letter{background:var(--green);color:#000}
+.opt-btn.wrong{border-color:var(--red)!important;background:rgba(248,113,113,0.1)!important}
+.opt-btn.wrong .opt-letter{background:var(--red)}
+
+/* Feedback Inline */
+.feedback{
+  margin-top:20px;padding:16px 20px;border-radius:16px;
+  display:none;animation:fadeUp 0.3s ease;line-height:1.55;font-size:0.92rem;
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:#86efac}
+.feedback-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:6px}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-content{
+  background:rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  max-width: 500px;
+  width: 100%;
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(248, 113, 113, 0.2);
+  animation: modalScale 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalScale{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+
+.modal-icon{font-size:3.5rem;color:var(--red);margin-bottom:20px;filter: drop-shadow(0 0 10px rgba(248,113,113,0.5))}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--red);margin-bottom:16px;letter-spacing:-0.02em}
+.modal-answer-box{
+  background:rgba(74,222,128,0.08);
+  border:1px solid rgba(74,222,128,0.3);
+  padding:18px;
+  border-radius:16px;
+  margin:24px 0;
+  text-align:left;
+  position:relative;
+  overflow:hidden;
+}
+.modal-answer-box::after{
+  content:''; position:absolute; left:0; top:0; width:4px; height:100%; background:var(--green);
+}
+.modal-label{font-size:0.7rem;text-transform:uppercase;color:var(--green);font-weight:800;letter-spacing:0.1em;margin-bottom:6px}
+.modal-correct-text{font-size:1.15rem;font-weight:700;color:#fff;line-height:1.4}
+.modal-exp{font-size:0.95rem;color:var(--muted);line-height:1.6;margin-bottom:32px;font-weight:400}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Results & Transition Grid */
+.result-screen{text-align:center;padding:20px 0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:24px 0}
+.stat-box{background:var(--glass2);border:1px solid var(--border);border-radius:16px;padding:20px}
+.stat-num{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--cyan)}
+.stat-lbl{font-size:0.75rem;color:var(--muted);text-transform:uppercase;margin-top:4px}
+
+.action-stack{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  max-width:400px;
+  margin:0 auto;
+}
+
+@media (min-width: 480px) {
+  .action-stack.split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .action-stack.split .full {
+    grid-column: span 2;
+  }
+}
+
+.nav{width:100%;max-width:780px;display:flex;justify-content:flex-end;margin-top:12px}
+.btn-next{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,var(--purple),var(--cyan));color:#fff;
+  font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;
+}
+.btn-next:disabled{opacity:0.3;cursor:not-allowed}
+
+/* Matching / Concepts styles */
+.matching-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--glass);padding:10px;border-radius:12px;border:1px solid var(--border)}
+.matching-label{flex:1;font-size:0.9rem;font-weight:600}
+.matching-select{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:8px;outline:none}
+
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:999}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+<!-- INCORRECT MODAL -->
+<div class="modal-overlay" id="modalWrong">
+<div class="modal-content">
+<div class="modal-icon"><i class="fas fa-circle-xmark"></i></div>
+<div class="modal-title">¡Incorrecto!</div>
+<div class="modal-answer-box">
+<div class="modal-label">La respuesta correcta es:</div>
+<div class="modal-correct-text" id="modalCorrectText">Respuesta</div>
+</div>
+<div class="modal-exp" id="modalExp">Explicación aquí...</div>
+<button class="btn-action" onclick="closeModal()">Continuar <i class="fas fa-arrow-right"></i></button>
+</div>
+</div>
+<div id="app">
+<div class="topbar" id="topbar" style="display:none">
+<div class="progress-section">
+<div class="progress-label">
+<span id="progTitle">Progreso</span>
+<span id="progText">0 / 24</span>
+</div>
+<div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+</div>
+<div class="score-pills">
+<div class="pill points"><i class="fas fa-star"></i> <span id="scoreVal">0.0</span> / 12</div>
+</div>
+</div>
+<div class="card" id="card"></div>
+<div class="nav" id="nav"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {id:1, topic:"Intensidad", type:"mc", q:"¿Qué cualidad del sonido nos permite diferenciar entre sonidos fuertes y débiles?", opts:["Altura","Intensidad","Duración","Timbre"], correct:1, exp:"La intensidad depende de la amplitud de la onda sonora."},
+  {id:2, topic:"Altura", type:"mc", q:"¿Qué cualidad del sonido depende de la frecuencia de vibración (Hz)?", opts:["Duración","Intensidad","Altura","Timbre"], correct:2, exp:"A mayor frecuencia (más vibraciones por segundo), el sonido es más agudo."},
+  {id:3, topic:"Duración", type:"mc", q:"¿Cómo se llama la cualidad que diferencia sonidos largos de cortos?", opts:["Intensidad","Duración","Timbre","Ritmo"], correct:1, exp:"La duración está ligada al tiempo que persiste la vibración."},
+  {id:4, topic:"Timbre", type:"mc", q:"¿Qué nos permite distinguir una misma nota tocada por un piano y un violín?", opts:["Altura","Intensidad","Timbre","Eco"], correct:2, exp:"El timbre es el 'color' del sonido y depende de los armónicos."},
+  {id:5, topic:"Medición", type:"mc", q:"¿En qué unidad se mide la frecuencia del sonido?", opts:["Decibelios (dB)","Hertz (Hz)","Metros/segundo","Watts"], correct:1, exp:"El Hertz (Hz) mide los ciclos por segundo de una onda."},
+  {id:6, topic:"Medición", type:"mc", q:"¿Qué instrumento mide el nivel de presión sonora (volumen)?", opts:["Metrónomo","Diapasón","Sonómetro/Decibelímetro","Termómetro"], correct:2, exp:"El sonómetro mide la intensidad en decibelios (dB)."},
+  {id:7, topic:"Tempo", type:"mc", q:"¿Qué dispositivo mecánico o digital marca el pulso de una obra musical?", opts:["Afinador","Metrónomo","Sintetizador","Pulsómetro"], correct:1, exp:"El metrónomo ayuda a mantener un tempo constante."},
+  {id:8, topic:"Tempo", type:"mc", q:"¿Qué significan las siglas BPM en música?", opts:["Bajos Por Minuto","Beats Per Minute (Pulsos)","Barras Por Movimiento","Banda Para Músicos"], correct:1, exp:"Beats Per Minute indica la velocidad del pulso musical."},
+  {id:9, topic:"Altura", type:"tf", q:"Las cuerdas más GRUESAS de una guitarra producen sonidos más AGUDOS que las finas.", correct:false, exp:"Falso. Las cuerdas más gruesas vibran más lento, produciendo sonidos GRAVES."},
+  {id:10, topic:"Voz", type:"tf", q:"Los pliegues vocales (cuerdas vocales) más largos y gruesos suelen producir voces graves.", correct:true, exp:"Verdadero. Al igual que en los instrumentos, mayor masa y longitud producen frecuencias más bajas."},
+  {id:11, topic:"Oído", type:"tf", q:"El ser humano puede oír frecuencias de hasta 100.000 Hz.", correct:false, exp:"Falso. El espectro audible humano es aproximadamente de 20 Hz a 20.000 Hz."},
+  {id:12, topic:"Oído", type:"mc", q:"¿Qué animal es conocido por captar ULTRASONIDOS (frecuencias muy altas)?", opts:["Elefante","Murciélago","Topo","Tortuga"], correct:1, exp:"Los murciélagos usan ultrasonidos para la ecolocalización (más de 20kHz)."},
+  {id:13, topic:"Afinación", type:"mc", q:"¿A qué frecuencia vibra el 'La' estándar que da el diapasón?", opts:["220 Hz","440 Hz","880 Hz","100 Hz"], correct:1, exp:"El 'La' 440 Hz es la referencia internacional para afinar instrumentos."},
+  {id:14, topic:"Dinámica", type:"match", q:"Relaciona los matices con su significado:", 
+    pairs:[{l:"p (Piano)", r:0}, {l:"f (Forte)", r:1}, {l:"pp (Pianissimo)", r:2}], 
+    opts:["Suave","Fuerte","Muy suave"], 
+    correct:[0,1,2], exp:"pp es el más suave de estos tres (pianissimo)."},
+  {id:15, topic:"Dinámica", type:"tf", q:"Un 'Crescendo' significa que el sonido debe ir disminuyendo su intensidad poco a poco.", correct:false, exp:"Falso. Crescendo significa que la intensidad aumenta poco a poco."},
+  {id:16, topic:"Ondas", type:"mc", q:"Si una onda sonora tiene mucha AMPLITUD, el sonido será:", opts:["Más Agudo","Más Grave","Más Fuerte","Más Largo"], correct:2, exp:"La amplitud es la 'altura' de la onda y determina su volumen/intensidad."},
+  {id:17, topic:"Medio", type:"tf", q:"El sonido puede viajar a través del vacío del espacio.", correct:false, exp:"Falso. El sonido necesita un medio material (aire, agua, sólido) para propagarse."},
+  {id:18, topic:"Velocidad", type:"mc", q:"¿En qué medio viaja el sonido más RÁPIDO?", opts:["Aire","Agua","Acero (Sólido)","Madera"], correct:2, exp:"En general, el sonido viaja más rápido en sólidos porque las partículas están más juntas."},
+  {id:19, topic:"Timbre", type:"concept", q:"El _____ es la cualidad que nos permite distinguir el origen de la fuente sonora.", opts:["Timbre","Tono","Eco"], correct:0, exp:"Es la 'huella dactilar' de cada sonido."},
+  {id:20, topic:"Eco", type:"tf", q:"El eco se produce cuando el sonido choca contra un obstáculo y vuelve al emisor.", correct:true, exp:"Verdadero. Es un fenómeno de reflexión del sonido."},
+  {id:21, topic:"Oído", type:"mc", q:"¿Cómo se llaman los sonidos que están POR DEBAJO de los 20 Hz?", opts:["Ultrasonidos","Infrasonidos","Supersonidos","Audiosonidos"], correct:1, exp:"Los infrasonidos son frecuencias tan bajas que el oído humano no las percibe como tono."},
+  {id:22, topic:"Dinámica", type:"concept", q:"La indicación 'mf' en una partitura significa _____", opts:["Medio fuerte","Muy fuerte","Mucha fuerza"], correct:0, exp:"Mezzoforte = medio fuerte."},
+  {id:23, topic:"Afinación", type:"tf", q:"El diapasón es una pequeña horquilla metálica que produce un sonido puro al vibrar.", correct:true, exp:"Verdadero. Se usa como referencia de afinación."},
+  {id:24, topic:"Producción", type:"mc", q:"Para que haya sonido debe haber un cuerpo que...", opts:["Brille","Vibre","Se mueva rápido","Se caliente"], correct:1, exp:"El sonido es la percepción de las vibraciones mecánicas."}
+];
+
+let currentPool = [];
+let failedPool = [];
+let currentIndex = 0;
+let points = 0.0;
+let isReview = false;
+let userAnswers = [];
+const POINT_VAL = 0.5;
+
+function startQuiz() {
+  currentPool = [...QUESTIONS];
+  failedPool = [];
+  currentIndex = 0;
+  points = 0;
+  isReview = false;
+  document.getElementById('topbar').style.display = 'flex';
+  render();
+}
+
+function startReview() {
+  currentPool = [...failedPool];
+  failedPool = [];
+  currentIndex = 0;
+  isReview = true;
+  document.getElementById('topbar').style.display = 'flex';
+  render();
+}
+
+function render() {
+  const q = currentPool[currentIndex];
+  const card = document.getElementById('card');
+  const nav = document.getElementById('nav');
+  
+  if (!q) {
+    if (failedPool.length > 0 && !isReview) {
+      renderTransition();
+    } else {
+      renderResults();
+    }
+    return;
+  }
+
+  updateProgress();
+  
+  let content = `
+    <div class="q-meta">
+      <span class="q-chip">${q.topic}</span>
+      ${isReview ? '<span class="q-chip" style="background:rgba(251,191,36,0.1);color:var(--amber);border-color:var(--amber)">🔄 REPASO</span>' : ''}
+    </div>
+    <div class="q-text">${q.q}</div>
+  `;
+
+  if (q.type === 'mc') {
+    content += `<div class="options">` + q.opts.map((o, i) => `
+      <button class="opt-btn" onclick="checkMC(${i})">
+        <span class="opt-letter">${String.fromCharCode(65+i)}</span> ${o}
+      </button>`).join('') + `</div>`;
+  } 
+  else if (q.type === 'tf') {
+    content += `<div class="options" style="grid-template-columns: 1fr 1fr">
+      <button class="opt-btn" onclick="checkTF(true)"><span class="opt-letter">V</span> VERDADERO</button>
+      <button class="opt-btn" onclick="checkTF(false)"><span class="opt-letter">F</span> FALSO</button>
+    </div>`;
+  }
+  else if (q.type === 'concept') {
+    content += `<div class="options">` + q.opts.map((o, i) => `
+      <button class="opt-btn" onclick="checkMC(${i})">
+        <span class="opt-letter">${i+1}</span> ${o}
+      </button>`).join('') + `</div>`;
+  }
+  else if (q.type === 'match') {
+    userAnswers = Array(q.pairs.length).fill(-1);
+    content += `<div class="matching-container">` + q.pairs.map((p, i) => `
+      <div class="matching-row">
+        <span class="matching-label">${p.l}</span>
+        <select class="matching-select" id="sel${i}" onchange="updateMatch(${i}, this.value)">
+          <option value="-1">Selecciona...</option>
+          ${q.opts.map((o, oi) => `<option value="${oi}">${o}</option>`).join('')}
+        </select>
+      </div>`).join('') + `
+      <button class="btn-action" id="btnConfirmMatch" style="width:100%; margin-top:10px" onclick="checkMatch()">Confirmar Relación</button>
+    </div>`;
+  }
+
+  content += `<div id="feedback" class="feedback"></div>`;
+  card.innerHTML = content;
+  nav.innerHTML = `<button class="btn-next" id="btnNext" disabled onclick="next()">Siguiente <i class="fas fa-arrow-right"></i></button>`;
+}
+
+function updateMatch(rowIdx, val) {
+  userAnswers[rowIdx] = parseInt(val);
+}
+
+function checkMC(idx) {
+  const q = currentPool[currentIndex];
+  resolve(idx === q.correct);
+}
+
+function checkTF(val) {
+  const q = currentPool[currentIndex];
+  resolve(val === q.correct);
+}
+
+function checkMatch() {
+  const q = currentPool[currentIndex];
+  const isCorrect = userAnswers.every((ans, i) => ans === q.correct[i]);
+  resolve(isCorrect);
+}
+
+function resolve(isCorrect) {
+  const q = currentPool[currentIndex];
+  const fb = document.getElementById('feedback');
+  
+  document.querySelectorAll('.opt-btn, .matching-select, #btnConfirmMatch').forEach(el => el.disabled = true);
+
+  if (isCorrect) {
+    fb.className = `feedback show ok`;
+    fb.innerHTML = `<div class="feedback-title">✨ ¡Correcto!</div>${q.exp}`;
+    points += isReview ? (POINT_VAL / 2) : POINT_VAL;
+    playSfx('ok');
+    document.getElementById('btnNext').disabled = false;
+  } else {
+    if (!isReview) failedPool.push(q);
+    playSfx('bad');
+    showModalWrong(q);
+  }
+
+  document.getElementById('scoreVal').textContent = points.toFixed(1);
+}
+
+function showModalWrong(q) {
+  let correctText = "";
+  if(q.type === 'mc' || q.type === 'concept') {
+    correctText = q.opts[q.correct];
+  } else if(q.type === 'tf') {
+    correctText = q.correct ? "Verdadero" : "Falso";
+  } else if(q.type === 'match') {
+    correctText = q.pairs.map((p,i) => `${p.l} → ${q.opts[q.correct[i]]}`).join('<br>');
+  }
+
+  document.getElementById('modalCorrectText').innerHTML = correctText;
+  document.getElementById('modalExp').textContent = q.exp;
+  document.getElementById('modalWrong').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalWrong').classList.remove('show');
+  next();
+}
+
+function next() {
+  currentIndex++;
+  render();
+}
+
+function renderTransition() {
+  const card = document.getElementById('card');
+  const nav = document.getElementById('nav');
+  document.getElementById('topbar').style.display = 'none';
+  nav.innerHTML = '';
+  
+  const correctCount = Math.round(points / POINT_VAL);
+  const failCount = failedPool.length;
+
+  card.innerHTML = `
+    <div class="cover">
+      <div class="cover-eyebrow">Ronda 1 Finalizada</div>
+      <div class="cover-title">¡Gran Esfuerzo!</div>
+      <div class="cover-sub">Has acertado ${correctCount} preguntas y fallado ${failCount}. Tienes la oportunidad de repasar tus errores por puntos extra.</div>
+      
+      <div class="action-stack split">
+        <button class="btn-start full" onclick="startReview()">
+          <i class="fas fa-redo"></i> Repasar ahora
+        </button>
+        <button class="btn-whatsapp" onclick="shareWhatsappTransition(${correctCount}, ${failCount})">
+          <i class="fab fa-whatsapp"></i> Compartir
+        </button>
+        <button class="btn-secondary" onclick="renderResults()">
+          <i class="fas fa-flag-checkered"></i> Terminar
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderResults() {
+  const card = document.getElementById('card');
+  const nav = document.getElementById('nav');
+  document.getElementById('topbar').style.display = 'none';
+  nav.innerHTML = '';
+  
+  const pct = (points / 12) * 100;
+  let message = "¡Sigue practicando!";
+  if(pct >= 100) message = "¡Maestría Absoluta! 🎓";
+  else if(pct >= 80) message = "¡Casi perfecto! 🎼";
+  else if(pct >= 50) message = "¡Buen trabajo! 💪";
+
+  card.innerHTML = `
+    <div class="result-screen">
+      <div class="cover-eyebrow">Resultado Final</div>
+      <div class="cover-title">${points.toFixed(1)} / 12</div>
+      <div class="cover-sub">${message}</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${points.toFixed(1)}</div><div class="stat-lbl">Puntos</div></div>
+        <div class="stat-box"><div class="stat-num">${Math.round(pct)}%</div><div class="stat-lbl">Precisión</div></div>
+      </div>
+      <div class="action-stack">
+        <button class="btn-whatsapp" onclick="shareWhatsappFinal()">
+          <i class="fab fa-whatsapp"></i> Compartir por WhatsApp
+        </button>
+        <button class="btn-secondary" onclick="location.reload()">
+          <i class="fas fa-sync-alt"></i> Reiniciar Quiz
+        </button>
+      </div>
+    </div>
+  `;
+  if(pct >= 50) launchConfetti();
+}
+
+function updateProgress() {
+  const total = currentPool.length;
+  const pct = (currentIndex / total) * 100;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progText').textContent = `${currentIndex} / ${total}`;
+  document.getElementById('progTitle').textContent = isReview ? 'Repasando...' : 'Progreso';
+}
+
+function shareWhatsappTransition(aciertos, fallos) {
+  const text = `¡He completado la primera ronda del Mega Quiz Musical! 🎵 Aciertos: ${aciertos}, Fallos: ${fallos}. ¿Puedes superarme?`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function shareWhatsappFinal() {
+  const text = `¡He sacado un ${points.toFixed(1)}/12 en el Mega Quiz Musical! 🎵📚 ¿Podrás batir mi marca?`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SFX & VISUALS
+// ═══════════════════════════════════════════════════════════
+let audioCtx = null;
+function playSfx(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    
+    if (type === 'ok') {
+      osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+    } else {
+      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.2);
+    }
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+  } catch(e){}
+}
+
+(function bgAnim(){
+  const c=document.getElementById('bg-canvas');
+  if(!c) return;
+  const ctx=c.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize(); window.addEventListener('resize',resize);
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const blobs=[{x:W*0.2,y:H*0.3,r:W*0.4,c:'rgba(168,85,247,0.06)'},{x:W*0.8,y:H*0.7,r:W*0.35,c:'rgba(34,211,238,0.05)'}];
+    blobs.forEach(b=>{
+      const g=ctx.createRadialGradient(b.x+Math.sin(t*0.01)*20,b.y,0,b.x,b.y,b.r);
+      g.addColorStop(0,b.c); g.addColorStop(1,'transparent');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    });
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const pts=[];
+  for(let i=0;i<100;i++) pts.push({x:Math.random()*canvas.width,y:-20,vy:2+Math.random()*3,c:'hsl('+Math.random()*360+',70%,60%)'});
+  function anim(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(p=>{
+      p.y+=p.vy; ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,5,5);
+    });
+    if(pts.some(p=>p.y<canvas.height)) requestAnimationFrame(anim);
+  }
+  anim();
+}
+
+document.getElementById('card').innerHTML = `
+  <div class="cover">
+    <div class="cover-eyebrow">Especial: Cualidades del Sonido</div>
+    <div class="cover-title">Mega Quiz<br>Musical</div>
+    <div class="cover-sub">24 preguntas sobre Intensidad, Altura, Timbre y más. Puntuación máxima: 12 puntos.</div>
+    <button class="btn-start" onclick="startQuiz()"><i class="fas fa-play"></i> COMENZAR DESAFÍO</button>
+  </div>
+`;
+</script>
+</body></html>
